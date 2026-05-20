@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where subfinder *)",
+      "Read(//c/Users/rache/go/bin/**)",
+      "Bash(~/go/bin/dnsx.exe -version)",
+      "Bash(timeout 20 ~/go/bin/dnsx.exe -silent)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(timeout 20 ~/go/bin/dnsx.exe -a -cname -silent -no-color -json -or -t 200 -timeout 2s -retry 1)",
+      "Bash(timeout 25 ~/go/bin/dnsx.exe -l /tmp/subs3.txt -a -cname -silent -no-color -json -or -t 200 -timeout 2s -retry 1)",
+      "Bash(~/go/bin/dnsx.exe -h)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)"
+    ]
+  }
+}
