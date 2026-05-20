@@ -75,6 +75,23 @@ else
     log "Docker already installed — skipping"
 fi
 
+# ---------- 2b. Subfinder (used by views.py for subdomain enumeration) ------
+if ! command -v subfinder >/dev/null 2>&1; then
+    log "Installing subfinder (ProjectDiscovery)"
+    apt-get install -y unzip
+    SF_VER="$(curl -fsSL https://api.github.com/repos/projectdiscovery/subfinder/releases/latest \
+        | grep -oP '"tag_name":\s*"\K[^"]+')"
+    SF_TMP="$(mktemp -d)"
+    curl -fsSL -o "${SF_TMP}/subfinder.zip" \
+        "https://github.com/projectdiscovery/subfinder/releases/download/${SF_VER}/subfinder_${SF_VER#v}_linux_amd64.zip"
+    unzip -o "${SF_TMP}/subfinder.zip" -d "${SF_TMP}"
+    install -m 0755 "${SF_TMP}/subfinder" /usr/local/bin/subfinder
+    rm -rf "${SF_TMP}"
+    subfinder -version || true
+else
+    log "subfinder already installed — skipping"
+fi
+
 # ---------- 3. App user ------------------------------------------------------
 if ! id "$APP_USER" >/dev/null 2>&1; then
     log "Creating system user '$APP_USER'"
@@ -135,6 +152,8 @@ EnvironmentFile=/etc/dnsafe.env
 ExecStart=${APP_DIR}/.venv/bin/gunicorn \\
     --workers ${GUNICORN_WORKERS} \\
     --bind ${GUNICORN_BIND} \\
+    --timeout 600 \\
+    --graceful-timeout 30 \\
     --access-logfile - \\
     --error-logfile - \\
     wsgi:app
@@ -166,6 +185,8 @@ server {
         proxy_set_header   X-Forwarded-For   \$proxy_add_x_forwarded_for;
         proxy_set_header   X-Forwarded-Proto \$scheme;
         proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+        proxy_connect_timeout 60s;
     }
 }
 EOF
